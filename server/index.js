@@ -22,7 +22,6 @@ async function createServer() {
 
   app.use(async (req, res) => {
     const url = req.originalUrl;
-    console.log("window", window);
     try {
       let template = await fs.readFile(
         isProduction ? "dist/client/index.html" : "index.html",
@@ -42,7 +41,8 @@ async function createServer() {
         const finalHtml = template.replace("<!--ssr-outlet-->", appHtml);
         res.status(200).set({ "Content-Type": "text/html" }).end(finalHtml);
       } else {
-        res.status(200).set({ "Content-Type": "text/html" }).end(template);
+        const shellHtml = template.replace("<!--ssr-outlet-->", "");
+        res.status(200).set({ "Content-Type": "text/html" }).end(shellHtml);
       }
     } catch (error) {
       vite?.ssrFixStacktrace(error);
